@@ -27,9 +27,10 @@ def get_dect_from_grit(model, image_arrays):
     if type(image_arrays) is not list:
         image_arrays = image_arrays.numpy()
     with torch.no_grad():
-        for frame in image_arrays:
+        captions_list = model.run_caption_tensor_batch(image_arrays)
+        for caption in captions_list:
             try:
-                pred.append(set(model.run_caption_tensor(frame)[0][0][2]))
+                pred.append(set(caption[0][2]))
             except:
                 pred.append(set())
     return pred

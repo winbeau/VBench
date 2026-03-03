@@ -111,3 +111,23 @@ class VisualizationDemo(object):
         vis_output = visualizer.draw_instance_predictions(predictions=instances)
 
         return predictions, vis_output
+
+    def run_on_batch(self, image_arrays):
+        """Run inference on a batch of images without visualization.
+
+        Args:
+            image_arrays: numpy array of shape (N, H, W, C) in BGR order.
+
+        Returns:
+            List of prediction dicts, one per image.
+        """
+        with torch.no_grad():
+            batch_inputs = []
+            for image in image_arrays:
+                height, width = image.shape[:2]
+                # Match SingleDefaultPredictor: augmentation is computed but discarded
+                self.predictor.aug.get_transform(image)
+                tensor = torch.as_tensor(image.astype("float32").transpose(2, 0, 1))
+                batch_inputs.append({"image": tensor, "height": height, "width": width})
+            predictions = self.predictor.model(batch_inputs)
+        return predictions

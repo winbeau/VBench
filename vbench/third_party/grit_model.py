@@ -36,6 +36,23 @@ class DenseCaptioning():
         new_caption = dense_pred_to_caption_tuple(predictions)
         return new_caption, visualized_output
 
+    def run_caption_tensor_batch(self, image_arrays):
+        """Run batched caption inference on multiple frames.
+
+        Args:
+            image_arrays: numpy array of shape (N, H, W, C) in BGR order.
+
+        Returns:
+            List of caption tuples, one per frame. Each element is the same
+            format as run_caption_tensor(...)[0].
+        """
+        predictions_list = self.demo.run_on_batch(image_arrays)
+        results = []
+        for predictions in predictions_list:
+            new_caption = dense_pred_to_caption_tuple(predictions)
+            results.append(new_caption)
+        return results
+
     def run_det_tensor(self,img):
         predictions, visualized_output = self.demo.run_on_image(img)
         return predictions, visualized_output
