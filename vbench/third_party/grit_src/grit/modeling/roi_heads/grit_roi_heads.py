@@ -219,7 +219,10 @@ class GRiTROIHeadsAndTextDecoder(CascadeROIHeads):
             return losses
         else:
             scores_per_stage = [h[0].predict_probs(h[1], h[2]) for h in head_outputs]
-            logits_per_stage = [(h[1][0],) for h in head_outputs]
+            logits_per_stage = []
+            for _, predictions, proposals_per_stage in head_outputs:
+                num_inst_per_image = [len(p) for p in proposals_per_stage]
+                logits_per_stage.append(predictions[0].split(num_inst_per_image, dim=0))
             scores = [
                 sum(list(scores_per_image)) * (1.0 / self.num_cascade_stages)
                 for scores_per_image in zip(*scores_per_stage)
