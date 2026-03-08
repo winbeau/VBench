@@ -246,9 +246,17 @@ class GRiTROIHeadsAndTextDecoder(CascadeROIHeads):
                 predictor.test_topk_per_image,
                 self.soft_nms_enabled,
             )
+            all_pred_boxes = [pred_instance.pred_boxes for pred_instance in pred_instances]
+            total_boxes = sum(len(pred_box) for pred_box in all_pred_boxes)
+            pooled_object_features = None
+            if total_boxes > 0:
+                pooled_object_features = self.object_feat_pooler(features, all_pred_boxes)
+            feature_offset = 0
             for i, pred_instance in enumerate(pred_instances):
                 if len(pred_instance.pred_boxes) > 0:
-                    object_features = self.object_feat_pooler(features, [pred_instance.pred_boxes])
+                    box_count = len(pred_instance.pred_boxes)
+                    object_features = pooled_object_features[feature_offset : feature_offset + box_count]
+                    feature_offset += box_count
                     object_features = object_features.view(
                         object_features.shape[0], object_features.shape[1], -1).permute(0, 2, 1).contiguous()
                     if det_box:
