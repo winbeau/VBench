@@ -233,7 +233,6 @@ class GRiTROIHeadsAndTextDecoder(CascadeROIHeads):
             predictor, predictions, proposals = head_outputs[-1]
             boxes = predictor.predict_boxes(
                 (predictions[0], predictions[1]), proposals)
-            assert len(boxes) == 1
             pred_instances, _ = self.fast_rcnn_inference_GRiT(
                 boxes,
                 scores,
@@ -244,8 +243,6 @@ class GRiTROIHeadsAndTextDecoder(CascadeROIHeads):
                 predictor.test_topk_per_image,
                 self.soft_nms_enabled,
             )
-
-            assert len(pred_instances) == 1, "Only support one image"
             for i, pred_instance in enumerate(pred_instances):
                 if len(pred_instance.pred_boxes) > 0:
                     object_features = self.object_feat_pooler(features, [pred_instance.pred_boxes])
@@ -272,7 +269,7 @@ class GRiTROIHeadsAndTextDecoder(CascadeROIHeads):
                                 description = self.tokenizer.decode(prediction.tolist()[1:], skip_special_tokens=True)
                                 pred_object_descriptions.append(description)
 
-                        merged_instances = Instances(image_sizes[0])
+                        merged_instances = Instances(image_sizes[i])
                         if torch.cat(pred_scores, dim=0).shape[0] <= predictor.test_topk_per_image:
                             merged_instances.scores = torch.cat(pred_scores, dim=0)
                             merged_instances.pred_boxes = Boxes(torch.cat(pred_boxes, dim=0))
